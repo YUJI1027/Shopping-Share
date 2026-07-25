@@ -91,7 +91,7 @@
         <!-- お問い合わせセクション -->
         <section class="px-6 py-12 max-w-2xl mx-auto">
             <h2 class="text-2xl font-black text-green-900 text-center mb-2">お問い合わせ</h2>
-            <p class="text-sm text-gray-500 text-center mb-8">ご意見・ご用意</p>
+            <p class="text-sm text-gray-500 text-center mb-8">ご意見・ご要望・不具合報告はこちらから</p>
             <div class="bg-white rounded-2xl px-6 py-6 shadow-sm border border-gray-100 flex flex-col gap-4">
                 <div class="flex flex-col gap-1.5">
                     <label class="text-xs font-medium text-gray-500">お名前</label>
