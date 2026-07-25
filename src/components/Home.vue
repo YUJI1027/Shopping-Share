@@ -69,7 +69,7 @@
                     <input 
                         v-model="newGroupName" 
                         placeholder="新しいグループ名を入力" 
-                        class="flex-1 px-3 py-2.5 rounded-xl text-sm font-bold text-gray-500 bg-green-100 hover:opacity-90 shadow-md shadow-green-200 transition  cursor-pointer whitespace-nowrap"
+                        class="flex-1 px-3 py-2.5 rounded-xl text-base font-bold text-gray-500 bg-green-100 hover:opacity-90 shadow-md shadow-green-200 transition  cursor-pointer whitespace-nowrap"
                     />
                     <button 
                         @click="createNewGroup" 
