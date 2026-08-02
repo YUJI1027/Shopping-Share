@@ -69,13 +69,13 @@
                     <input 
                         v-model="newGroupName" 
                         placeholder="新しいグループ名を入力" 
-                        class="flex-1 px-3 py-2.5 rounded-xl text-base font-bold text-gray-500 bg-green-100 hover:opacity-90 shadow-md shadow-green-200 transition  cursor-pointer whitespace-nowrap"
+                        class="flex-1 px-3 py-2 rounded-xl text-base font-bold text-gray-500 bg-green-100 hover:opacity-90 shadow-md shadow-green-200 transition  cursor-pointer whitespace-nowrap"
                     />
                     <button 
                         @click="createNewGroup" 
-                        class="px-4  py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-green-500 to-emerald-600 hover:opacity-90 shadow-md shadow-green-200 transition cursor-pointer whitespace-nowrap"
+                        class="px-3 py-2 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-green-500 to-emerald-600 hover:opacity-90 shadow-md shadow-green-200 transition cursor-pointer whitespace-nowrap"
                     >
-                        グループ作成
+                        作成
                     </button>
                 </div>
             </div>
@@ -99,7 +99,7 @@
             <!-- 通知履歴 -->
             <div 
                 v-if="showNotificationPanel"
-                class="fixed inset-0 z-[9999]  bg-black/30 backdrop-blur-sm flex items-end sm:items-center justify-center p-4"
+                class="fixed inset-0 z-[9999] bg-black/30 backdrop-blur-sm flex items-center sm:items-center justify-center p-4"
                 @click.self="closeNotificationPanel"
             >
                 <div class="w-full sm:max-w-md bg-white rounded-2xl p-5 shadow-2xl max-h-[70vh] overflow-y-auto">
