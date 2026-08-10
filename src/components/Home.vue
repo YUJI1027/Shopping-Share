@@ -1,5 +1,5 @@
 <template>
-    <div class="min-h-screen bg-gradient-to-b from-green-50 to-white px-4 py-5 flex flex-col gap-4 items-center box-border">
+    <div class="min-h-screen bg-gradient-to-b from-green-50 to-white px-4 py-5 pb-5 flex flex-col gap-4 items-center box-border pb-24">
         
         <div 
             v-if="isLoading" 
@@ -11,108 +11,57 @@
         <div class="w-full max-w-2xl flex flex-col gap-4">
             
             <Header 
-                :hasUnread="hasUnread"
-                @open-notifications="openNotificationPanel" 
+                :activeTab="activeTab"
+                @logout="logout"
+                @copy-link="copyShareLink"    
             />
-            
-            <div class="w-full bg-white rounded-2xl px-4 py-3 shadow-sm border border-gray-100 flex items-center justify-between">
-                <button 
-                    class="text-base font-bold text-green-800 hover:text-green-500  transition cursor-pointer bg-transparent border-none"
-                    @click="goProfile"
-                >
-                    {{ userName }}
-                </button>
-                <button 
-                    @click="logout" 
-                    class="text-sm text-red-500 hover:underline cursor-pointer bg-transparent border-none"
-                >
-                    ログアウト
-                </button>
-            </div>
 
-            <div class="w-full bg-white rounded-2xl  px-4  py-4 shadow-sm border border-gray-100 flex flex-col gap-3">
-                <div class="flex items-center justify-between">
-                    <button 
-                        @click="goGroupSetting"
-                        class="text-lg font-bold text-green-900 hover:text-green-500 transition cursor-pointer bg-transparent border-none"
-                    >
-                        {{ groupName || "未設定" }}   
-                    </button>
-                </div>
-                
-                <div class="flex flex-col gap-1.5">
-                    <label 
-                        for="group-select" 
-                        class="text-xs text-gray-500 font-medium"
-                    >
-                        グループを選択（{{ userGroups.length }}件）
+            <!-- 一覧タブ -->
+            <template  v-if="activeTab === 'list'">
+
+                <!-- グループ切り替え -->
+                <div class="w-full bg-white rounded-2xl px-4 py-2 shadow-sm border border-gray-100 flex flex-col gap-2">
+                    <label for="group-select" class="text-sm text-gray-500 font-medium mt-2 mb-2">
+                        グループを選択（{{ userGroups.length }} 件）
                     </label>
                     <select 
                         id="group-select" 
                         v-model="groupId" 
                         @change="switchGroup($event.target.value)" 
-                        class="w-full px-3 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition"
+                        class="w-full px-3 py-2 mb-3 rounded-xl border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition"
                     >
-                        <option value="" disabled>選択してください</option>
+                        <option value="" disabled>グループを選択してください</option>
                         <option 
-                            v-for="group in userGroups" 
-                            :key="group.id" 
-                            :value="group.id" 
+                            v-for="group in userGroups"
+                            :key="group.id"
+                            :value="group.id"
                             :selected="group.id === groupId"
                         >
                             {{ group.name }}
                         </option>
-                    </select> 
+                    </select>
                 </div>
 
-                <div class="flex gap-2 pt-1">
-                    <input 
-                        v-model="newGroupName" 
-                        placeholder="新しいグループ名を入力" 
-                        class="flex-1 px-3 py-2 rounded-xl text-base font-bold text-gray-500 bg-green-100 hover:opacity-90 shadow-md shadow-green-200 transition  cursor-pointer whitespace-nowrap"
-                    />
-                    <button 
-                        @click="createNewGroup" 
-                        class="px-3 py-2 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-green-500 to-emerald-600 hover:opacity-90 shadow-md shadow-green-200 transition cursor-pointer whitespace-nowrap"
-                    >
-                        作成
-                    </button>
+                <!-- 残り件数 -->
+                <div class="w-full bg-white rounded-2xl px-4 py-2 shadow-sm border border-gray-100 flex items-center gap-2">
+                    <span class="text-lg  text-gray-500">残り</span>
+                    <span class="text-lg font-black text-gray-600">{{ remainingCount }}</span>
+                    <span class="text-lg  text-gray-500">件</span>
                 </div>
-            </div>
 
-            <div class="w-full bg-white rounded-2xl px-4 py-3 shadow-sm border border-gray-100 flex items-center justify-between">
-                <span class="text-sm text-gray-500">買い物を共有しよう！</span>
-                <button 
-                    @click="copyShareLink" 
-                    class="text-sm font-semibold text-green-600 hover:bg-green-50 px-3 py-1.5 rounded-lg transition cursor-pointer border border-green-100"
-                >
-                    🔗 リンクをコピー
-                </button>
-            </div>
-
-            <div class="w-full bg-white rounded-2xl px-4 py-3 shadow-sm border border-gray-100 flex items-center gap-2">
-                <span class="text-sm  text-gray-500">残り</span>
-                <span class="text-xl font-black text-gray-900">{{ remainingCount }}</span>
-                <span class="text-sm  text-gray-500">件</span>
-            </div>
-
-            <!-- 通知履歴 -->
-            <div 
-                v-if="showNotificationPanel"
-                class="fixed inset-0 z-[9999] bg-black/30 backdrop-blur-sm flex items-center sm:items-center justify-center p-4"
-                @click.self="closeNotificationPanel"
-            >
-                <div class="w-full sm:max-w-md bg-white rounded-2xl p-5 shadow-2xl max-h-[70vh] overflow-y-auto">
-                    <div class="flex items-center justify-between mb-3">
-                        <span class="text-base font-bold text-gray-900">🔔 お知らせ</span>
-                        <button 
-                            @click="closeNotificationPanel" 
-                            class="text-gray-400 hover:text-gray-600 cursor-pointer bg-transparent border-none text-xl leading-none"
-                        >
-                            ×
-                        </button>
-                    </div>
-
+                <ShoppingList 
+                    :items="items"
+                    @delete-item="deleteItem"
+                    @toggle-item="toggleItem"
+                    @edit-memo="editMemo"
+                    @edit-item="startEdit"
+                />
+            </template>
+            
+            <!-- 通知タブ -->
+            <template v-if="activeTab === 'notification'">
+                <div class="w-full bg-white rounded-2xl px-4 py-4 shadow-sm border border-gray-100 flex flex-col gap3">
+                    <span class="text-base font-bold text-gray-900">🔔 お知らせ</span>
                     <div  
                         v-for="n in notifications"
                         :key="n.id"
@@ -121,26 +70,88 @@
                         {{ n.text }}
                     </div>
                     <div 
-                    v-if="notifications.length === 0"
-                    class="text-sm text-gray-400 text-center py-6"
+                        v-if="notifications.length === 0"
+                        class="text-sm text-gray-400 text-center py-6"
                     >
                         お知らせはありません
                     </div>
                 </div>
-            </div>
+            </template>
+            
+            <!-- 設定タブ -->
+            <template v-if="activeTab === 'settings'">
+                <!-- ログインユーザー名表示 -->
+                <div class="w-full bg-white rounded-2xl px-4 py-4 shadow-sm border border-gray-100 flex flex-col gap-1">
+                    <div class="px-4 py-4 bg-green-50 rounded-xl">
+                        <span class="text-xs text-gray-500">ログイン ユーザー</span>
+                        <p class="text-base font-bold text-green-800">{{ userName }}</p>
+                    </div>
+                </div>
 
-            <ShoppingList 
-                :items="items"
-                @delete-item="deleteItem"
-                @toggle-item="toggleItem"
-                @edit-memo="editMemo"
-                @edit-item="startEdit"
-            />
+                <!-- グループ管理 -->
+                <div class="w-full bg-white rounded-2xl px-4 py-4 shadow-sm border border-gray-100 flex flex-col gap-3">
+                    <span class="text-sm font-bold text-gray-700">👥 グループ管理</span>
+
+                    <!-- グループ作成 -->
+                    <div class="flex gap-2">
+                        <input 
+                            v-model="newGroupName"
+                            placeholder="新しいグループ名を入力"
+                            class="flex-1 px-3 py-2 rounded-xl text-base text-gray-500 bg-green-50 border border-green-100 focus:outline-none focus:border-green-400 transition"
+                        />
+                        <button
+                            @click="createNewGroup"
+                            class="px-4 py-2 rounded-xl text-base font-bold text-white bg-gradient-to-r from-green-500 to-emerald-600 hover:opacity-90 shadow-md shadow-green-200 transition cursor-pointer whitespace-nowrap"
+                        >
+                            作成
+                        </button>
+                    </div>
+
+                    <!-- グループ設定に遷移 -->
+                    <select 
+                        id="group-select" 
+                        v-model="groupId" 
+                        @change="switchGroup($event.target.value)" 
+                        class="w-full px-3 py-2 rounded-xl border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition"
+                    >
+                        <option value="" disabled>グループを選択してください</option>
+                        <option 
+                            v-for="group in userGroups"
+                            :key="group.id"
+                            :value="group.id"
+                            :selected="group.id === groupId"
+                        >
+                            {{ group.name }}
+                        </option>
+                    </select>
+                    <button 
+                        @click="goGroupSetting"
+                        class="w-full text-left px-4 py-2 rounded-xl border border-gray-100 hover:bg-green-50 transition text-sm text-gray-700 flex items-center justify-between"
+                    >
+                        <span>現在のグループ設定（{{ groupName || '未設定' }}）</span>
+                        <span class="text-gray-400">›</span>
+                    </button>
+                </div>
+
+                    <!-- アカウント設定に遷移 -->
+                <div class="w-full bg-white rounded-2xl px-4 py-2 shadow-sm border border-gray-100 flex flex-col gap-3">
+                    <span class="text-sm font-bold text-gray-700">⚙ アカウント設定</span>
+                    <button 
+                        @click="goProfile"
+                        class="w-full text-left px-4 py-2 mb-3 rounded-xl border border-gray-100 hover:bg-green-50 transition text-sm text-gray-700 flex items-center justify-between"
+                    >
+                        <span>プロフィール・アカウント設定</span>
+                        <span class="text-gray-400">›</span>
+                    </button>
+                </div>
+            </template>
         </div>
 
+        <!-- アイテム追加ボタン（一覧タブのみ表示） -->
         <button 
+            v-if="activeTab === 'list'"
             @click="showForm=true" 
-            class="fixed right-5 bottom-6 z-[1000] flex items-center gap-2 h-14 px-4 rounded-full bg-gradient-to-r from-green-500 to-emerald-600 text-white font-bold shadow-green-300 hover:opacity-90 transition cursor-pointer md:rounded-xl md:h-12 md:px-5" 
+            class="fixed right-5 bottom-20 z-[1000] flex items-center gap-2 h-14 px-4 rounded-full bg-gradient-to-r from-green-500 to-emerald-600 text-white font-bold shadow-green-300 hover:opacity-90 transition cursor-pointer md:rounded-xl md:h-12 md:px-5" 
             aria-label="アイテムを追加"
         >
             <span class="text-xl leading-none">＋</span>
@@ -157,6 +168,13 @@
         <ToastMessage 
             :message="toastMessage"
             :visible="showToast"
+        />
+
+        <!-- ボトムナビ -->
+        <BottomNav 
+            :activeTab="activeTab"
+            :hasUnread="hasUnread"
+            @tab-change="onTabChange"
         />
     </div>
 </template>
@@ -178,6 +196,7 @@ import {
     onSnapshot,
     setDoc,
     getDoc,
+    getDocs,
     arrayUnion,
     serverTimestamp,
     arrayRemove,
@@ -191,6 +210,7 @@ import Header from './Header.vue'
 import AddItemForm from './AddItemForm.vue'
 import ShoppingList from './ShoppingList.vue'
 import ToastMessage from "./ToastMessage.vue"
+import BottomNav from "./BottomNav.vue"
 
 const router = useRouter()
 const route = useRoute()
@@ -213,13 +233,13 @@ const editingItem = ref(null) // 編集中のアイテムを状態管理する�
 
 const toastMessage = ref("") // トーストメッセージの状態を管理するためのref
 const showToast = ref(false) // トーストの表示状態を管理するためのref
-
 const isLoading = ref(false) // ローディング状態を管理するためのref
 
 const notifications = ref([]) // 通知履歴を管理するためのref
-
-const showNotificationPanel  = ref(false) // 通知パネルの表示状態を管理するためのref
 const lastReadAt = ref(null) // 最後に通知を読んだ時間を管理するためのref
+
+const activeTab = ref('list') // 現在のタブを管理するためのref
+const showNotificationPanel  = ref(false) // 通知パネルの表示状態を管理するためのref
 
 // ==============
 // snapshot管理
@@ -272,12 +292,12 @@ const reloadGroup = (gid) => {
         }
     )
 
-    // 通知履歴のリアルタイム取得（最新20件、自分自身の追加分は除外）
+    // 通知履歴のリアルタイム取得（最新30件、自分自身の追加分は除外）
     unsubscribeNotifications = onSnapshot(
         query(
             collection(db, "groups", gid, "notifications"),
             orderBy("createAt", "desc"),
-            limit(20)
+            limit(30)
         ),
         (snapshot) => {
             notifications.value = snapshot.docs
@@ -458,6 +478,28 @@ const ensureJoinedGroup = async (gid) => {
     }
 }
 
+// =======================
+// 通知の上限管理（30件まで）
+// =======================
+const pruneNotifications = async (gid)  => {
+    const snapshot = await getDocs(
+        query(
+            collection(db, "groups", gid, "notifications"),
+            orderBy("createAt", "asc")
+        )
+    )
+
+    const docs = snapshot.docs
+    const maxLimit = 30
+
+    if (docs.length > maxLimit) {
+        const toDelete = docs.slice(0, docs.length - maxLimit)
+        await Promise.all(
+            toDelete.map(d => deleteDoc(doc(db, "groups", gid, "notifications", d.id)))
+        )
+    }
+}
+
 // ===============
 // トースト表示関数
 // ===============
@@ -493,44 +535,48 @@ const AddItem = async (itemName, quantity, memo, category) => {
             updatedAt: serverTimestamp()
         }
     )
-        displayToast("🔄  更新しました")
+        displayToast("🔄 更新しました")
         editingItem.value =null
     } else {
         await addDoc(
-            collection(
-            db,
-            "groups",
-            groupId.value,
-            "items"
-        ),
-        {
-            name: itemName,
-            quantity: quantity || 1,
-            memo: memo || '',
-            category: category || '',
-            userName: userName.value || "名無し",
-            isDone: false,
-            doneBy: '',
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp()
-        }
-    )
+                collection(
+                db,
+                "groups",
+                groupId.value,
+                "items"
+            ),
+            {
+                name: itemName,
+                quantity: quantity || 1,
+                memo: memo || '',
+                category: category || '',
+                userName: userName.value || "名無し",
+                isDone: false,
+                doneBy: '',
+                createdAt: serverTimestamp(),
+                updatedAt: serverTimestamp()
+            }
+        )
 
-    await addDoc(
-        collection(
-            db, 
-            "groups", 
-            groupId.value, 
-            "notifications"
-        ),
-        {
-            type: "item_added",
-            text: `${userName.value} さんが「${itemName}」を追加しました`,
-            addedByUid: user.value.uid,
-            createAt: serverTimestamp()
-        }
-    )
-    displayToast("🛒  追加しました")
+        await addDoc(
+            collection(
+                db, 
+                "groups", 
+                groupId.value, 
+                "notifications"
+            ),
+            {
+                type: "item_added",
+                text: `${userName.value} さんが「${itemName}」を追加しました`,
+                addedByUid: user.value.uid,
+                createAt: serverTimestamp()
+            }
+        )
+
+        // 通知上限管理
+        await pruneNotifications(groupId.value)
+
+        displayToast("🛒 追加しました")
     }
     showForm.value = false
 }
@@ -565,7 +611,7 @@ const deleteItem = async (id) => {
         id
     )
     )
-    displayToast("🗑️  削除しました")
+    displayToast("🗑️ 削除しました")
     items.value = items.value.filter(item => item.id !== id)
 }
 
@@ -597,25 +643,12 @@ const toggleItem = async (id, isDone) => {
         doneBy: isDone ? userName.value : "" 
     }
     )
-    displayToast(isDone ? "✅️  checkしました" : "checkを外しました")
+    displayToast(isDone ? "✅️ checkしました" : "checkを外しました")
 }
 
 const copyShareLink = async () => {
     await navigator.clipboard.writeText(location.href)
-    displayToast("🔗  共有リンクをコピーしました")
-}
-
-// ===================
-// グループ名を読み込む
-// ===================
-const loadGroupName = async () => {
-    const groupDoc = await getDoc(
-    doc(db, "groups", groupId.value)
-    )
-
-    if (groupDoc.exists())  {
-    groupName.value = groupDoc.data().name
-    }
+    displayToast("🔗 共有リンクをコピーしました")
 }
 
 // ==================
@@ -659,21 +692,19 @@ const hasUnread = computed(() => {
 })
 
 // ======================
-// 通知の未読判定
+// タブ切り替え時の処理
 // ======================
-const openNotificationPanel = async () => {
-    showNotificationPanel.value = true
+const onTabChange = async (tab) =>  {
+    activeTab.value = tab
 
-    const now = Date.now()
-    lastReadAt.value = now
-    
-    await updateDoc(doc(db, "users", user.value.uid), {
-        [`lastReadNotificationAt.${groupId.value}`]: now
-    })
-}
-
-const closeNotificationPanel = () => {
-    showNotificationPanel.value = false
+    // 通知タブを開いたら既読にする
+    if (tab === 'notifications') {
+        const now = Data.now()
+        lastReadAt.value = now
+        await updateDoc(doc(db, "users", user.value.uid), {
+            [`lastReadNotificationAt.${groupId.value}`]: now
+        })
+    }
 }
 
 </script>

@@ -4,32 +4,37 @@
             <span class="text-2xl leading-none" aria-hidden="true">🛒</span>
             <h1 class="text-base font-bold tracking-tight text-green-900">Shopping Share</h1>
         </div>
-
+        <div class="flex items-center gap-2">
+            <!-- 一覧タブのみ表示 -->
+            <button 
+                v-if="activeTab === 'list'"
+                @click="$emit('copy-link')"
+                class="text-sm font-semibold text-green-600 hover:bg-green-50 px-3 py-1.5 rounded-lg transition cursor-pointer border border-green-100 bg-transparent"
+            >
+                🔗 リンクコピー
+            </button>
+        </div>
+        <!-- 一覧タブ以外非表示 -->
         <button 
-            @click="$emit('open-notifications')"
-            class="relative w-10 h-10 flex items-center justify-center rounded-full hover:bg-green-50 transition cursor-pointer bg-transparent border-none"
-            aria-label="お知らせ"
+            v-if="activeTab !== 'list'"
+            @click="$emit('logout')" 
+            class="text-sm text-red-500 hover:underline cursor-pointer bg-transparent border-none"
         >
-            <span class="text-xl leading-none">🔔</span>
-            <span 
-                v-if="hasUnread"
-                class="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-red-500 rounded-full ring-2 ring-white"
-            ></span>
+            ログアウト
         </button>
     </header>
 </template>
 
 <script setup>
-import { useRouter } from 'vue-router'
+defineProps({
+    activeTab: {
+        type: String,
+        default: 'list'
+    }
+})
 
-// =========
-// state
-// =========
-const router = useRouter()
-
-// =========
-// props
-// =========
-defineEmits(['open-notifications'])
-
+// =======================
+// ログアウト リンクコピー
+// =======================
+defineEmits(['logout', 'copy-link'])
 </script>

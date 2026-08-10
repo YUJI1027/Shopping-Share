@@ -18,12 +18,12 @@
                     <span class="text-sm text-gray-500">現在：{{ userName }}</span>
                     <input 
                         v-model="userName"
-                        class="px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-base focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition"
+                        class="px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 text-base focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition"
                         placeholder="ユーザー名"
                     />
                 </label>
                 <button
-                    class="self-end px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-green-500 to-emerald-600 hover:opacity-90 shadow-md shadow-green-200 transition cursor-pointer"
+                    class="self-end px-5 py-2 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-green-500 to-emerald-600 hover:opacity-90 shadow-md shadow-green-200 transition cursor-pointer"
                     @click="saveUsername"
                 >
                     保存
@@ -39,12 +39,12 @@
                     <input 
                         v-model="newEmail"
                         type="email"
-                        class="px-4 py-3 rounded-xl border border-gray-200  bg-gray-50 text-base focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-2 focus:ring-green-100 transition"
+                        class="px-4 py-2 rounded-xl border border-gray-200  bg-gray-50 text-base focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-2 focus:ring-green-100 transition"
                         placeholder="メールアドレス"
                     />
                 </label>
                 <button
-                    class="self-end px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-green-500 to-emerald-600 hover:opacity-90 shadow-md shadow-green-200 transition cursor-pointer"
+                    class="self-end px-5 py-2 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-green-500 to-emerald-600 hover:opacity-90 shadow-md shadow-green-200 transition cursor-pointer"
                     @click="requestReauth('email')"
                 >
                     変更
@@ -57,15 +57,24 @@
                 <p class="text-xs text-gray-400">変更時に現在のパスワードによる確認が必要です。</p>
                 <label class="flex flex-col gap-1.5">
                     <span class="text-xs text-gray-500">新しいパスワード</span>
-                    <input 
-                        v-model="newPassword"
-                        type="password"
-                        class="px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-base focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition"
-                        placeholder="新しいパスワード（６文字以上）"
-                    />
+                    <div class="relative">
+                        <input 
+                            v-model="newPassword"
+                            :type="showPassword ? 'text' : 'password'"
+                            class="w-full px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 text-base focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition pr-10"
+                            placeholder="パスワード（６文字以上）"
+                        />
+                        <button 
+                            type="button"
+                            @click="showPassword = !showPassword"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 bg-transparent border-none cursor-pointer"
+                        >
+                            <i :class="showPassword ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash'"></i>
+                        </button>
+                    </div>
                 </label>
                 <button 
-                    class="self-end px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-green-500 to-emerald-600 hover:opacity-90 shadow-md shadow-green-200 transition cursor-pointer"
+                    class="self-end px-5 py-2 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-green-500 to-emerald-600 hover:opacity-90 shadow-md shadow-green-200 transition cursor-pointer"
                     @click="requestReauth('password')"
                 >
                     変更
@@ -83,12 +92,21 @@
 
                     <label class="flex flex-col gap-1.5">
                         <span class="text-xs text-gray-500">現在のパスワード</span>
-                        <input
-                            v-model="currentPassword"
-                            type="password"
-                            placeholder="現在のパスワード"
-                            class="px-4 py-3 rounded-xl border border-gray-200 text-base focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition"
-                        />
+                        <div class="relative">
+                            <input
+                                v-model="currentPassword"
+                                :type="showPassword ? 'text' : 'password'"
+                                placeholder="現在のパスワード"
+                                class="w-full px-4 py-2 rounded-xl border border-gray-200 text-base focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition pr-10"
+                            />
+                            <button 
+                                type="button"
+                                @click="showPassword = !showPassword"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 bg-transparent border-none cursor-pointer"
+                            >
+                                <i :class="showPassword ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash'"></i>
+                            </button>
+                        </div>
                     </label>
 
                     <p v-if="reauthError" class="text-xs text-red-500">{{ reauthError }}</p>
@@ -96,14 +114,14 @@
                     <div class="flex gap-2">
                         <button 
                             @click="closeReauthModal"
-                            class="flex-1 py-2.5 rounded-xl text-sm font-bold text-gray-500 border border-gray-200 hover:bg-gray-50 transition  cursor-pointer bg-white"
+                            class="flex-1 py-2 rounded-xl text-sm font-bold text-gray-500 border border-gray-200 hover:bg-gray-50 transition  cursor-pointer bg-white"
                         >
                             キャンセル
                         </button>
                         <button 
                             @click="confirmReauth"
                             :disabled="isProcessing"
-                            class="flex-1 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-green-500 to-emerald-600 hover:opacity-90 transition cursor-pointer disabled:opacity-50"
+                            class="flex-1 py-2 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-green-500 to-emerald-600 hover:opacity-90 transition cursor-pointer disabled:opacity-50"
                         >
                             {{ isProcessing ? '確認...' : '確認' }}
                         </button>
@@ -152,11 +170,12 @@ import { doc, getDoc, updateDoc } from "firebase/firestore";
 // ========
 // state
 // ========
-const router = useRouter();
-const userName = ref('');
-const currentPassword = ref('');
-const newEmail = ref('');
-const newPassword = ref('');
+const router = useRouter()
+const userName = ref('')
+const currentPassword = ref('')
+const newEmail = ref('')
+const newPassword = ref('')
+const showPassword = ref(false)
 // const emailNotify = ref(false) //メール通知
 
 // 再認証モーダル
