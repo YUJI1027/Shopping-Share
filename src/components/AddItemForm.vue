@@ -17,7 +17,7 @@
                 inputmode="text"
                 v-model="item"
                 placeholder="商品名"
-                class="w-full px-4 py-3 rounded-xl border  border-gray-200 text-base bg-gray-50 focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition"
+                class="w-full px-4 py-2 rounded-xl border  border-gray-200 text-base bg-gray-50 focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition"
             />
 
             <input 
@@ -25,13 +25,13 @@
                 type="number"
                 min="1"
                 placeholder="数量"
-                class="mt-3 w-full px-4 py-3 rounded-xl border border-gray-200 text-base bg-gray-50 focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition"
+                class="mt-3 w-full px-4 py-2 rounded-xl border border-gray-200 text-base bg-gray-50 focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition"
             />
 
             <textarea 
                 v-model="memo"
                 placeholder="メモ"
-                class="mt-3 w-full px-4 py-3 rounded-xl border border-gray-200 text-base bg-gray-50 focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition min-h-[88px] resize-y"
+                class="mt-3 w-full px-4 py-2 rounded-xl border border-gray-200 text-base bg-gray-50 focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition min-h-[88px] resize-y"
             >
             </textarea>
 
@@ -55,23 +55,23 @@
                 <input 
                     v-model="category"
                     placeholder="カテゴリー（自由入力も可）"
-                    class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-base bg-gray-50 focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition"
+                    class="w-full px-4 py-2 rounded-xl border border-gray-200 text-base bg-gray-50 focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition"
                 />
             </div>
 
-            <div class="flex gap-2 justify-end mt-1">
+            <div class="flex gap-2 mt-2">
                 <button 
-                    @click="AddItem" 
-                    class="px-5 py-2.5 rounded-xl text-sm font-medium text-white bg-gradient-to-r from-green-500 to-emerald-600 hover:opacity-90 shadow-md shadow-green-200 transition cursor-pointer"
+                    @click="$emit('close')" 
+                    class="flex-1 px-5 py-2 rounded-xl text-sm font-bold text-gray-600 border border-gray-200 hover:bg-gray-50 transition cursor-pointer"
                 >
-                    {{ editingItem ? "更新" : "登録" }}    
+                    キャンセル    
                 </button>
 
                 <button 
-                    @click="$emit('close')" 
-                    class="px-5 py-2.5 rounded-xl text-sm font-bold text-gray-600 border border-gray-200 hover:bg-gray-50 transition cursor-pointer"
+                    @click="AddItem" 
+                    class="flex-1 px-5 py-2 rounded-xl text-sm font-medium text-white bg-gradient-to-r from-green-500 to-emerald-600 hover:opacity-90 shadow-md shadow-green-200 transition cursor-pointer"
                 >
-                    キャンセル    
+                    {{ editingItem ? "更新" : "登録" }}    
                 </button>
             </div>
         </div>

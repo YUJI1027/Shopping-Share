@@ -4,7 +4,7 @@
             <div class="flex flex-col items-center gap-2 text-center">
                 <span class="text-5xl leading-none">🛒</span>
                 <h1 class="text-2xl font-black tracking-tight text-green-800">Shopping Share</h1>
-                <p class="text-sm text-gray-500 leading-relaxed">グループで共有する買い物メモ。<br>すぐ始められます。</p>
+                <p class="text-sm text-gray-500 leading-relaxed">- グループで共有する買い物メモ -<br>すぐ始められます</p>
             </div>
 
             <!-- 通情登録フォーム -->
@@ -18,7 +18,7 @@
                             v-model="name" 
                             type="text" 
                             required autocomplete="name"
-                            class="px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-base focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition" 
+                            class="px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 text-base focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition" 
                         />
                     </label>
 
@@ -28,25 +28,34 @@
                             v-model="email" 
                             type="email" 
                             required autocomplete="email" 
-                            class="px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-base focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition" 
+                            class="px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 text-base focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition" 
                         />
                     </label>
 
                     <label class="flex flex-col gap-1.5">
                         <span class="text-xs font-medium text-gray-500">パスワード</span>
-                        <input 
-                            v-model="password" 
-                            type="password" 
-                            minlength="6" 
-                            required autocomplete="new-password" 
-                            class="px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-base focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition" 
-                        />
+                        <div class="relative">
+                            <input 
+                                v-model="password" 
+                                :type="showPassword ? 'text' : 'password'" 
+                                minlength="6" 
+                                required autocomplete="new-password" 
+                                class="w-full px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 text-base focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition pr-10" 
+                            />
+                            <button 
+                                type="button"
+                                @click="showPassword = !showPassword"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 bg-transparent border-none cursor-pinter"
+                            >
+                                <i :class="showPassword ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash'"></i>
+                            </button>
+                        </div>
                     </label>
 
                     <button 
                         type="submit" 
                         :disabled="isSubmitting" 
-                        class="mt-1 w-full py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-green-500 to-emerald-600 hover:opacity-90 shadow-green-200 transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                        class="mt-1 w-full py-2 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-green-500 to-emerald-600 hover:opacity-90 shadow-green-200 transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                         {{ isSubmitting ? '登録中…' : '登録' }}
                     </button>
@@ -76,7 +85,7 @@
                 </p>
                 <button 
                     @click="goLogin"
-                    class="w-full py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-green-500 to-emerald-600 hover:opacity-90 shadow-green-200 transition cursor-pointer"
+                    class="w-full py-2 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-green-500 to-emerald-600 hover:opacity-90 shadow-green-200 transition cursor-pointer"
                 >
                     ログイン画面へ
                 </button>
@@ -106,6 +115,7 @@ import { setDoc, doc } from 'firebase/firestore'
 const name = ref('')
 const email = ref('')
 const password = ref('')
+const showPassword = ref(false)
 const router = useRouter()
 const route = useRoute()
 const isSubmitting = ref(false)

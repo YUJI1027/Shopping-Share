@@ -147,8 +147,6 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { sendContactEmail } from '../services/emailService'
 
-import AppFooter from '../components/AppFooter.vue'
-
 // ==================
 // 
 // ==================
@@ -203,7 +201,13 @@ const notices = [
         badge: 'アップデート',
         badgeClass: 'bg-emerald-100 text-emerald-700',
         text: 'v1.2.3：新メンバー・新アイテムの追加通知、通知ベル、カテゴリー分け機能を追加しました',
-    }
+    },
+    {
+        date: '2026.08.05',
+        badge: 'アップデート',
+        badgeClass: 'bg-emerald-100 text-emerald-700',
+        text: 'v1.3.7：ボトムナビ追加、通知上限管理機能を追加しました',
+    },
 ]
 
 // ====================

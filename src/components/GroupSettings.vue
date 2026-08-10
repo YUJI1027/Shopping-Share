@@ -16,12 +16,12 @@
                 <div class="flex gap-2">
                     <input
                         v-model="groupName"
-                        class="flex px-4  py-3 rounded-xl border border-gray-200 bg-gray-50 text-base focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition"
+                        class="flex px-4 py-2 rounded-xl border border-gray-200 bg-gray-50 text-base focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition"
                         placeholder="グループ名"
                     />
 
                     <button 
-                        class="px-4 py-3 rounded-xl text-bold text-white bg-gradient-to-r from-green-500 to-emerald-600 hover:opacity-90 shadow-green-200 transition cursor-pointer whitespace-nowrap" 
+                        class="px-4 py-2 rounded-xl text-bold text-white bg-gradient-to-r from-green-500 to-emerald-600 hover:opacity-90 shadow-green-200 transition cursor-pointer whitespace-nowrap" 
                         @click="saveGroupName"
                     >
                         変更
@@ -54,7 +54,7 @@
                 </p>
                 <button 
                     @click="leaveGroup" 
-                    class="self-start px-4 py-2.5 rounded-xl text-sm font-bold text-red-600 bg-red-50 border border-red-100 hover:bg-red-100 transition cursor-pointer"
+                    class="self-start px-4 py-2 rounded-xl text-sm font-bold text-red-600 bg-red-50 border border-red-100 hover:bg-red-100 transition cursor-pointer"
                 >
                     グループを退出する
                 </button>
