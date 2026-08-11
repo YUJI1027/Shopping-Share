@@ -123,7 +123,7 @@ watch(
         memo.value = editingItem.memo || ''
         category.value = editingItem.category || ''
     },
-    { immediate: true}
+    { immediate: true, deep: true}
 )
 
 </script>

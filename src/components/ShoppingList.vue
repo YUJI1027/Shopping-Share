@@ -21,6 +21,7 @@
                 :doneBy="item.doneBy"
                 :userName="item.userName"
                 :createdAt="item.createdAt"
+                :category="item.category"
                 @delete-item="handleDelete"
                 @toggle-item="toggleItem"
                 @edit-item="editItem"

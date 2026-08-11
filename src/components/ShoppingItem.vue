@@ -77,7 +77,8 @@ const  props = defineProps({
     doneBy: String,
     quantity: Number,
     memo:  String,
-    createdAt: Object
+    createdAt: Object,
+    category: String,
 })
 
 // ======================================================
@@ -87,7 +88,7 @@ const emit = defineEmits([
     'delete-item',
     'toggle-item',
     'edit-memo',
-    'edit-Item'])
+    'edit-item'])
 
 // =========
 // 削除処理
@@ -107,12 +108,13 @@ const toggle = (event) => {
 // 編集処理
 // =========
 const editItem = () => {
-    emit("edit-item", {
-        id:  props.id,
-        name: props.name,
-        quantity: props.quantity,
-        memo: props.memo
-    })
+  emit("edit-item", {
+      id:  props.id,
+      name: props.name,
+      quantity: props.quantity,
+      memo: props.memo,
+      category: props.category,
+  })
 }
 
 // ====================
