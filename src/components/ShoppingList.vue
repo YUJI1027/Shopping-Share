@@ -41,14 +41,17 @@ import ShoppingItem from './ShoppingItem.vue'
 // =======
 // state
 // =======
-const hideComplete = ref(false)
 const categoryOrder = ['野菜', '肉・魚', '日用品', '飲料', 'お菓子', '調味料', 'その他', '未分類']  //カテゴリーの表示順（固定化）
 
 // ==========================================
 // Home.vueからitemsを受け取るためのpropsを定義
 // ==========================================
 const props = defineProps({
-    items: Array
+    items: Array,
+    hideComplete: {
+        type: Boolean,
+        default: false
+    }
 })
 
 // =======================================================
@@ -59,13 +62,6 @@ const emit = defineEmits([
     'toggle-item',
     'edit-memo',
     'edit-item'])
-
-// =============================
-// 完了済みを隠すための切り替え処理
-// =============================
-const toggleHide = () => {
-    hideComplete.value = !hideComplete.value
-}
 
 // ============
 // 削除の処理
@@ -89,7 +85,7 @@ const filteredItems = computed(() => {
         (a, b) => a.isDone -b.isDone
     )
 
-    if (hideComplete.value) {
+    if (props.hideComplete) {
         return sorted.filter(
             item => item.isDone === false
         )
