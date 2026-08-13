@@ -42,15 +42,32 @@
                     </select>
                 </div>
 
-                <!-- 残り件数 -->
-                <div class="w-full bg-white rounded-2xl px-4 py-2 shadow-sm border border-gray-100 flex items-center gap-2">
-                    <span class="text-lg  text-gray-500">残り</span>
-                    <span class="text-lg font-black text-gray-600">{{ remainingCount }}</span>
-                    <span class="text-lg  text-gray-500">件</span>
+                <div class="w-full bg-white rounded-2xl px-4 py-3 shadow-sm border border-gray-100 flex items-center justify-between gap-2">
+                    <!-- 件数表示 -->
+                    <div class="flex items-center gap2">
+                        <span class="text-lg  text-gray-500">残り</span>
+                        <span class="text-lg font-black text-gray-600">{{ remainingCount }}</span>
+                        <span class="text-lg  text-gray-500">件</span>
+                    </div>
+
+                    <!-- 完了済み表示・非表示トグルスイッチ -->
+                    <button 
+                        @click="toggleHide"
+                        class="relative inline-flex items-center w-14 h-7 rounded-lg transition-colors duration-200 cursor-pointer border-none"
+                        :class="hideComplete
+                            ? 'bg-green-500'
+                            : 'bg-gray-200'"
+                    >
+                        <span 
+                            class="inline-block w-6 h-5 bg-white rounded-md shadow transform transition-transform duration-200"
+                            :class="hideComplete ? 'translate-x-7' : 'translate-x-1'"
+                        ></span>
+                    </button>
                 </div>
 
                 <ShoppingList 
                     :items="items"
+                    :hideComplete="hideComplete"
                     @delete-item="deleteItem"
                     @toggle-item="toggleItem"
                     @edit-memo="editMemo"
@@ -126,14 +143,26 @@
                     </select>
                     <button 
                         @click="goGroupSetting"
-                        class="w-full text-left px-4 py-2 rounded-xl border border-gray-100 hover:bg-green-50 transition text-sm text-gray-700 flex items-center justify-between"
+                        class="w-full text-left px-4 py-2 mb-3 rounded-xl border border-gray-100 hover:bg-green-50 transition text-sm text-gray-700 flex items-center justify-between"
                     >
                         <span>現在のグループ設定（{{ groupName || '未設定' }}）</span>
                         <span class="text-gray-400">›</span>
                     </button>
                 </div>
 
-                    <!-- アカウント設定に遷移 -->
+                <!-- 削除履歴 -->
+                <div class="w-full bg-white rounded-2xl px-4 py-2 shadow-sm border border-gray-100 flex flex-col gap-3">
+                    <span class="text-sm font-bold text-gray-700">🗑️ 削除履歴</span>
+                    <button 
+                        @click="openDeletePanel"
+                        class="w-full text-left px-4 py-2 mb-3 rounded-xl border border-gray-100 hover:bg-green-50 transition text-sm text-gray-700 flex items-center justify-between"
+                    >
+                        <span>削除履歴・復元</span>
+                        <span class="text-gray-400">›</span>
+                    </button>
+                </div>
+
+                <!-- アカウント設定に遷移 -->
                 <div class="w-full bg-white rounded-2xl px-4 py-2 shadow-sm border border-gray-100 flex flex-col gap-3">
                     <span class="text-sm font-bold text-gray-700">⚙ アカウント設定</span>
                     <button 
@@ -164,6 +193,48 @@
             @add-item="AddItem"
             @close="closeForm"
         />
+
+        <!-- 削除履歴モーダル -->
+        <div 
+            v-if="showDeletedPanel"
+            class="fixed inset-0 z-[9999] bg-black/40 backdrop-blur-sm flex items-center justify-center px-4"
+            @click.self="showDeletedPanel = false"
+        >
+            <div class="bg-white rounded-2lx p-5 w-full max-w-md max-h-[70vh] overflow-y-auto shadow-xl flex flex-col gap-3">
+                <div class="bg-white flex items-center justify-between">
+                    <span class="text-base font-bold text-gray-900">🗑️ 削除履歴</span>
+                    <button 
+                        @click="showDeletedPanel = false"
+                        class="text-gray-400 hover:text-gray-600 cursor-pointer bg-transparent border-none text-xl leading-none"
+                    >
+                        &times;
+                    </button>
+                </div>
+
+                <div 
+                    v-for="d in deleteItems"
+                    :key="d.id"
+                    class="flex items-center justify-between py-2.5 border-b border-gray-50 last:border-none gap-3"
+                >
+                    <div class="flex flex-col gap-0.5">
+                        <span class="text-sm font-bold text-gray-800">{{ d.name }}</span>
+                        <span class="text-xs text-gray-400">{{ d.category || '未分類' }} ・ {{ d.quantity }}個 ・ {{ d.deleteBy }}が削除</span>
+                    </div>
+                    <button 
+                        @click="restoreItem(d)"
+                        class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-gradient-to-r from-green-500 to-emerald-600 hover:opacity-90 transition cursor-pointer whitespace-nowrap"
+                    >
+                        元に戻す
+                    </button>
+                </div>
+                <div 
+                    v-if="deleteItems.length === 0"
+                    class="text-sm text-gray-400 text-center py-6"
+                >
+                    削除履歴はありません
+                </div>
+            </div>
+        </div>
 
         <ToastMessage 
             :message="toastMessage"
@@ -240,6 +311,11 @@ const lastReadAt = ref(null) // 最後に通知を読んだ時間を管理する
 
 const activeTab = ref('list') // 現在のタブを管理するためのref
 const showNotificationPanel  = ref(false) // 通知パネルの表示状態を管理するためのref
+
+const hideComplete = ref(false) // 完了済みアイテムの表示/非表示を管理するためのref
+
+const deleteItems = ref([]) // 削除履歴を管理するためのref
+const showDeletedPanel = ref(false) // 削除履歴パネルの表示状態を管理するためのref
 
 // ==============
 // snapshot管理
@@ -601,17 +677,29 @@ const closeForm = () => {
 // アイテム削除
 // =============
 const deleteItem = async (id) => {
+    // 削除前にアイテム情報を取得
+    const targetItem = items.value.find(item => item.id === id)
 
-    await deleteDoc(
-    doc(
-        db,
-        "groups",
-        groupId.value,
-        "items",
-        id
-    )
-    )
-    displayToast("🗑️ 削除しました")
+    if (targetItem) {
+        // 削除履歴に保存
+        await addDoc(
+            collection(db, "groups", groupId.value, "deletedItems"),
+            {
+                name: targetItem.name,
+                quantity: targetItem.quantity,
+                memo: targetItem.memo || '',
+                category: targetItem.category || '',
+                userName: targetItem.userName || '',
+                deletedBy: userName.value,
+                deletedAt: serverTimestamp()
+            }
+        )
+        // 削除履歴の上限管理（30件まで）
+        await pruneDeleteItems(groupId.value)
+    } 
+
+    await deleteDoc(doc(db, "groups", groupId.value, "items", id))
+    displayToast("🗑️ 削除履歴に移動しました")
     items.value = items.value.filter(item => item.id !== id)
 }
 
@@ -699,7 +787,7 @@ const onTabChange = async (tab) =>  {
 
     // 通知タブを開いたら既読にする
     if (tab === 'notifications') {
-        const now = Data.now()
+        const now = Date.now()
         lastReadAt.value = now
         await updateDoc(doc(db, "users", user.value.uid), {
             [`lastReadNotificationAt.${groupId.value}`]: now
@@ -707,4 +795,79 @@ const onTabChange = async (tab) =>  {
     }
 }
 
+// ==================================
+// 完了済みアイテムの表示/非表示切り替え
+// ==================================
+const toggleHide = () => {
+    hideComplete.value = !hideComplete.value
+}
+
+// ============================
+// 削除履歴の上限管理（30件まで）
+// ============================
+const pruneDeleteItems = async (gid) => {
+    const snapshot = await getDocs(
+        query(
+            collection(db, "groups", gid, "deletedItems"),
+            orderBy("deletedAt", "asc")
+        )
+    )
+
+    const docs = snapshot.docs
+    const maxLimit = 30
+
+    if (docs.length > maxLimit) {
+        const toDelete = docs.slice(0,  docs.length - maxLimit)
+        await Promise.all(
+            toDelete.map(d => deleteDoc(doc(db, "groups", gid, "deletedItems", d.id)))
+        )
+    }
+}
+
+// ==============
+// アイテム復元
+// ==============
+const restoreItem = async (deleteItem) => {
+    // アイテムを復元
+    await addDoc(
+        collection(db, "groups", groupId.value, "items"),
+        {
+            name: deleteItem.name,
+            quantity: deleteItem.quantity,
+            memo: deleteItem.memo || '',
+            category: deleteItem.category || '',
+            userName: deleteItem.userName || '',
+            isDone: false,
+            doneBy: '',
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+        }
+    )
+
+    // 削除履歴から削除
+    await deleteDoc(doc(db, "groups", groupId.value, "deletedItems", deleteItem.id))
+
+    // モーダルの一覧を更新
+    await loadDeleteItems()
+
+    displayToast("♻️ アイテムを復元しました")
+}
+
+// ===============
+// 削除履歴を取得
+// ===============
+const loadDeleteItems = async () => {
+    const snapshot = await getDocs(
+        query(
+            collection(db, "groups", groupId.value, "deletedItems"),
+            orderBy("deletedAt", "desc"),
+            limit(30)
+        )
+    )
+    deleteItems.value = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+}
+const openDeletePanel = async () => {
+    await loadDeleteItems()
+    showDeletedPanel.value = true
+}
 </script>
